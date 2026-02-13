@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* 👇 THIS LINE IS REQUIRED when using @apply */
+@reference "tailwindcss/utilities";
+
+@layer base {
+  body {
+    @apply bg-slate-100;
+  }
+}
