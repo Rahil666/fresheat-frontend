@@ -43,6 +43,9 @@ export const endpoints = {
     getAll: () => api.get('/orders/admin/all'),
     updateStatus: (id: string, status: string) => api.patch(`/orders/${id}/status`, { status }),
     updatePaymentStatus: (id: string, status: string) => api.patch(`/orders/${id}/payment-status`, { status }),
+    updateDetails: (id: string, data: any) => api.put(`/orders/${id}`, data),
+    delete: (id: string) => api.delete(`/orders/${id}`),
+    create: (data: any) => api.post('/orders', data),
   },
 };
 

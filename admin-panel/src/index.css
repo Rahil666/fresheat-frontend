@@ -8,3 +8,22 @@
     @apply bg-slate-100;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .fixed.inset-0, .fixed.inset-0 * {
+    visibility: visible;
+  }
+  .fixed.inset-0 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+  }
+  button, .sticky.top-0 {
+    display: none !important;
+  }
+}
