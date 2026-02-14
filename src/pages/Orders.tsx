@@ -23,6 +23,7 @@ interface Order {
   payment_method: string;
   payment_status: string;
   created_at: string;
+  expected_delivery_date?: string;
   items?: OrderItem[];
 }
 
@@ -88,6 +89,8 @@ export default function Orders({ onNavigate }: OrdersProps) {
         return <Package className="w-5 h-5 text-blue-500" />;
       case 'shipped':
         return <Truck className="w-5 h-5 text-indigo-500" />;
+      case 'out_for_delivery':
+        return <Truck className="w-5 h-5 text-orange-500" />;
       case 'delivered':
         return <CheckCircle className="w-5 h-5 text-emerald-500" />;
       case 'cancelled':
@@ -107,6 +110,8 @@ export default function Orders({ onNavigate }: OrdersProps) {
         return 'bg-blue-100 text-blue-800';
       case 'shipped':
         return 'bg-indigo-100 text-indigo-800';
+      case 'out_for_delivery':
+        return 'bg-orange-100 text-orange-800';
       case 'delivered':
         return 'bg-emerald-100 text-emerald-800';
       case 'cancelled':
@@ -115,6 +120,78 @@ export default function Orders({ onNavigate }: OrdersProps) {
       default:
         return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const OrderTracker = ({ status }: { status: string }) => {
+    const steps = [
+      { id: 'pending', label: 'Order Placed' },
+      { id: 'confirmed', label: 'Confirmed' },
+      { id: 'shipped', label: 'Shipped' },
+      { id: 'out_for_delivery', label: 'Out for Delivery' },
+      { id: 'delivered', label: 'Delivered' }
+    ];
+
+    const currentStepIndex = steps.findIndex(step => step.id === status);
+    const isCancelled = status === 'cancelled';
+    const isReturned = status === 'returned';
+
+    if (isCancelled || isReturned) {
+      return (
+        <div className="bg-red-50 p-4 rounded-lg flex items-center space-x-3">
+          <X className="w-6 h-6 text-red-500" />
+          <span className="font-bold text-red-700">This order was {status.toUpperCase()}</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className="py-6">
+        <div className="relative flex justify-between">
+          {/* Progress Line */}
+          <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-200 -translate-y-1/2 -z-10" />
+          <div 
+            className="absolute top-1/2 left-0 h-1 bg-emerald-500 -translate-y-1/2 -z-10 transition-all duration-500"
+            style={{ width: `${(Math.max(0, currentStepIndex) / (steps.length - 1)) * 100}%` }}
+          />
+
+          {steps.map((step, index) => {
+            const isCompleted = index <= currentStepIndex;
+            const isCurrent = index === currentStepIndex;
+
+            return (
+              <div key={step.id} className="flex flex-col items-center">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 ${
+                  isCompleted ? 'bg-emerald-500 border-emerald-100 text-white' : 'bg-white border-gray-200 text-gray-400'
+                } transition-colors duration-500`}>
+                  {isCompleted ? <CheckCircle className="w-4 h-4" /> : <div className="w-2 h-2 rounded-full bg-current" />}
+                </div>
+                <span className={`text-xs mt-2 font-medium ${isCurrent ? 'text-emerald-600' : 'text-gray-500'}`}>
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Expected Delivery Date Alert */}
+        {selectedOrder?.expected_delivery_date && status !== 'delivered' && (
+             <div className="mt-6 flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl animate-pulse">
+                <Truck className="w-6 h-6 text-emerald-600" />
+                <div>
+                    <p className="text-xs font-black text-emerald-600 uppercase tracking-widest">Expected Delivery</p>
+                    <p className="text-sm font-black text-gray-900">
+                        {new Date(selectedOrder.expected_delivery_date).toLocaleDateString('en-IN', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        })}
+                    </p>
+                </div>
+            </div>
+        )}
+      </div>
+    );
   };
 
   if (!user) {
@@ -246,15 +323,23 @@ export default function Orders({ onNavigate }: OrdersProps) {
                   <p className="text-sm text-gray-600">
                     {new Date(selectedOrder.created_at).toLocaleString('en-IN')}
                   </p>
+                  {selectedOrder.expected_delivery_date && selectedOrder.status !== 'delivered' && (
+                    <p className="text-xs font-bold text-emerald-600 mt-1 flex items-center gap-1">
+                      <Truck className="w-3 h-3" />
+                      Expected: {new Date(selectedOrder.expected_delivery_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                  )}
                 </div>
                 <span
                   className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(
                     selectedOrder.status
                   )}`}
                 >
-                  {selectedOrder.status.toUpperCase()}
+                  {selectedOrder.status.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
+
+              <OrderTracker status={selectedOrder.status} />
 
               <div className="border-t border-gray-200 pt-6">
                 <h4 className="font-bold text-gray-900 mb-4">Order Items</h4>

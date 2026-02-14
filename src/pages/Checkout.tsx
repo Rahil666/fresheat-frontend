@@ -300,7 +300,8 @@ export default function Checkout({ onNavigate }: CheckoutProps) {
                   <div key={item.id} className="flex gap-4">
                     <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                       <img
-                        src={item.product.images[0] || 'https://via.placeholder.com/150'}
+                        // src={item.product.images[0] || 'https://via.placeholder.com/150'}
+                          src={item.product?.images?.[0] ? `http://localhost:5000/uploads/${item.product.images[0]}` : 'https://via.placeholder.com/150'}
                         alt={item.product.name}
                         className="w-full h-full object-cover"
                       />

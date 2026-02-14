@@ -62,12 +62,14 @@ export default function Wishlist({ onNavigate }: WishlistProps) {
               className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 group"
             >
               <div
-                onClick={() => onNavigate('product-detail', { slug: item.product_id })}
+                onClick={() => onNavigate('product-detail', { slug: item.product.slug })}
                 className="cursor-pointer"
               >
                 <div className="relative aspect-square overflow-hidden bg-gray-100">
                   <img
-                    src={item.product.images[0] || 'https://via.placeholder.com/400'}
+                    // src={item.product.images[0] || 'https://via.placeholder.com/400'}
+                          src={item.product?.images?.[0] ? `http://localhost:5000/uploads/${item.product.images[0]}` : 'https://via.placeholder.com/150'}
+
                     alt={item.product.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
                   />
